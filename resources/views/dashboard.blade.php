@@ -2,165 +2,230 @@
 @section('title', 'Dashboard - Simple Sales CRM')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+@php
+    $conversionRate = $stats['total_leads'] > 0
+        ? round(($stats['converted_leads'] / $stats['total_leads']) * 100, 1)
+        : 0;
+@endphp
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-0">Dashboard</h4>
-        <span class="text-muted small">Overview of your leads, follow-ups &amp; pipeline</span>
+        <h4 class="page-title">Welcome back, {{ \Illuminate\Support\Str::words(auth()->user()->name, 1, '') }}</h4>
+        <div class="page-subtitle">{{ now()->format('l, F j, Y') }} &bull; Here's what's happening with your sales today</div>
     </div>
-    <div class="d-flex gap-2 d-sm-none">
-        <a href="{{ route('leads.create') }}" class="btn btn-primary btn-sm rounded-3">+ Lead</a>
-        <a href="{{ route('follow-ups.create') }}" class="btn btn-outline-primary btn-sm rounded-3">+ Task</a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('pipeline.index') }}" class="btn btn-light border btn-sm px-3 py-2 fw-semibold d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-kanban text-muted"></i> View Pipeline
+        </a>
+        <a href="{{ route('follow-ups.create') }}" class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+            <i class="bi bi-calendar-plus"></i> Schedule Task
+        </a>
+        <a href="{{ route('leads.create') }}" class="btn btn-primary btn-sm px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i> Add Lead
+        </a>
     </div>
 </div>
 
+<!-- Enterprise KPI Row -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
-        <div class="card stat-card kpi-blue p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-medium">Total Leads</span>
-                <span class="badge bg-white text-primary border">All Time</span>
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon kpi-blue"><i class="bi bi-people-fill"></i></span>
+                <span class="crm-pill bg-primary bg-opacity-10 text-primary">{{ $stats['new_leads'] }} New</span>
             </div>
-            <div class="fs-2 fw-bold text-dark">{{ $stats['total_leads'] }}</div>
-            <div class="small text-primary mt-1"><i class="bi bi-stars"></i> {{ $stats['new_leads'] }} New leads</div>
+            <div class="text-muted small fw-medium mb-1">Total Leads</div>
+            <div class="fs-2 fw-bold text-dark lh-1" style="letter-spacing:-0.02em;">{{ number_format($stats['total_leads']) }}</div>
+            <div class="small text-muted mt-2">All captured leads</div>
         </div>
     </div>
+
     <div class="col-6 col-xl-3">
-        <div class="card stat-card kpi-purple p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-medium">Active Pipeline</span>
-                <span class="badge bg-white text-secondary border">In Progress</span>
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon kpi-purple"><i class="bi bi-funnel-fill"></i></span>
+                <span class="crm-pill bg-light text-secondary border">Open</span>
             </div>
-            <div class="fs-2 fw-bold text-dark">{{ $stats['active_leads'] }}</div>
-            <div class="small text-muted mt-1">Open opportunities</div>
+            <div class="text-muted small fw-medium mb-1">Active Pipeline</div>
+            <div class="fs-2 fw-bold text-dark lh-1" style="letter-spacing:-0.02em;">{{ number_format($stats['active_leads']) }}</div>
+            <div class="small text-muted mt-2">Deals in progress</div>
         </div>
     </div>
+
     <div class="col-6 col-xl-3">
-        <div class="card stat-card kpi-green p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-medium">Converted (Won)</span>
-                <span class="badge bg-white text-success border">Won</span>
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon kpi-green"><i class="bi bi-trophy-fill"></i></span>
+                <span class="crm-pill bg-success bg-opacity-10 text-success">{{ $conversionRate }}% Conv.</span>
             </div>
-            <div class="fs-2 fw-bold text-dark">{{ $stats['converted_leads'] }}</div>
-            <div class="small text-danger mt-1">{{ $stats['lost_leads'] }} Lost</div>
+            <div class="text-muted small fw-medium mb-1">Converted Leads</div>
+            <div class="fs-2 fw-bold text-dark lh-1" style="letter-spacing:-0.02em;">{{ number_format($stats['converted_leads']) }}</div>
+            <div class="small text-danger mt-2"><i class="bi bi-x-circle me-1"></i>{{ $stats['lost_leads'] }} Lost</div>
         </div>
     </div>
+
     <div class="col-6 col-xl-3">
-        <div class="card stat-card kpi-amber p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-medium">Today's Tasks</span>
-                <span class="badge bg-white text-warning border">Today</span>
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon kpi-amber"><i class="bi bi-clock-fill"></i></span>
+                @if($stats['overdue_followups'] > 0)
+                    <span class="crm-pill bg-danger bg-opacity-10 text-danger">{{ $stats['overdue_followups'] }} Overdue</span>
+                @else
+                    <span class="crm-pill bg-success bg-opacity-10 text-success">On Track</span>
+                @endif
             </div>
-            <div class="fs-2 fw-bold text-dark">{{ $stats['todays_followups'] }}</div>
-            <div class="small text-danger fw-semibold mt-1">{{ $stats['overdue_followups'] }} Overdue</div>
+            <div class="text-muted small fw-medium mb-1">Today's Follow-ups</div>
+            <div class="fs-2 fw-bold text-dark lh-1" style="letter-spacing:-0.02em;">{{ number_format($stats['todays_followups']) }}</div>
+            <div class="small text-muted mt-2">Scheduled for today</div>
         </div>
     </div>
 </div>
 
+<!-- Analytics Charts Row -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-8">
-        <div class="card stat-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0">Leads &amp; Completed Follow-ups</h6>
-                <span class="badge bg-light text-dark border">Last 7 Days</span>
+        <div class="crm-card p-3 p-md-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark">Lead &amp; Task Performance</h6>
+                    <span class="text-muted small">Daily new leads vs completed follow-ups</span>
+                </div>
+                <span class="crm-pill bg-light text-dark border"><i class="bi bi-calendar-week"></i> Last 7 Days</span>
             </div>
-            <div style="height: 240px;">
+            <div style="height: 255px;">
                 <canvas id="activityBarChart"></canvas>
             </div>
         </div>
     </div>
+
     <div class="col-12 col-lg-4">
-        <div class="card stat-card p-3 h-100">
-            <h6 class="fw-bold mb-3">Leads by Source</h6>
-            <div style="height: 200px;" class="d-flex justify-content-center">
-                <canvas id="sourceDonutChart"></canvas>
+        <div class="crm-card p-3 p-md-4 h-100 d-flex flex-column">
+            <div class="mb-3">
+                <h6 class="fw-bold mb-0 text-dark">Leads by Source</h6>
+                <span class="text-muted small">Channel acquisition breakdown</span>
+            </div>
+            <div class="flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 220px;">
+                <div style="position:relative; width:100%; height:220px;">
+                    <canvas id="sourceDonutChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Actionable Panels -->
 <div class="row g-3">
     <div class="col-12 col-lg-6">
-        <div class="card stat-card mb-3">
-            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
-                <span class="fw-bold"><i class="bi bi-calendar-check text-primary me-1"></i> Today's Follow-ups</span>
-                <a href="{{ route('follow-ups.index', ['tab' => 'today']) }}" class="btn btn-sm btn-light">View all</a>
+        <div class="crm-card mb-3 overflow-hidden">
+            <div class="crm-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-check text-primary me-2"></i>Today's Follow-ups</span>
+                <a href="{{ route('follow-ups.index', ['tab' => 'today']) }}" class="btn btn-sm btn-light border">View All</a>
             </div>
             <div class="list-group list-group-flush">
                 @forelse($todaysTasks as $task)
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-2">
-                        <div>
-                            <div class="fw-semibold small">{{ $task->title }}</div>
-                            <small class="text-muted">{{ $task->type }} &bull; {{ $task->scheduled_at->format('H:i') }} &bull; {{ $task->subject?->name ?? $task->subject?->primary_contact_name }}</small>
+                    <div class="list-group-item d-flex justify-content-between align-items-center gap-2 py-3 px-3">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="crm-pill bg-primary bg-opacity-10 text-primary" style="font-size:0.68rem;">{{ $task->type }}</span>
+                                <span class="fw-semibold small text-dark text-truncate">{{ $task->title }}</span>
+                            </div>
+                            <div class="small text-muted">
+                                <i class="bi bi-clock me-1"></i>{{ $task->scheduled_at->format('H:i') }}
+                                &bull; {{ $task->subject?->name ?? $task->subject?->primary_contact_name ?? 'Record' }}
+                            </div>
                         </div>
-                        <form method="POST" action="{{ route('follow-ups.complete', $task) }}">
+                        <form method="POST" action="{{ route('follow-ups.complete', $task) }}" class="flex-shrink-0">
                             @csrf
-                            <button class="btn btn-sm btn-outline-success rounded-3"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-outline-success" title="Mark completed"><i class="bi bi-check-lg"></i></button>
                         </form>
                     </div>
                 @empty
-                    <div class="list-group-item text-muted text-center py-4 small">No follow-ups scheduled for today.</div>
+                    <div class="empty-state py-4">
+                        <i class="bi bi-check2-circle"></i>
+                        <div class="small">All clear! No pending follow-ups for today.</div>
+                    </div>
                 @endforelse
             </div>
         </div>
 
-        <div class="card stat-card">
-            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
-                <span class="fw-bold text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Overdue Follow-ups</span>
-                <a href="{{ route('follow-ups.index', ['tab' => 'overdue']) }}" class="btn btn-sm btn-light">View all</a>
+        <div class="crm-card overflow-hidden">
+            <div class="crm-card-header d-flex justify-content-between align-items-center">
+                <span class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Overdue Follow-ups</span>
+                <a href="{{ route('follow-ups.index', ['tab' => 'overdue']) }}" class="btn btn-sm btn-light border">View All</a>
             </div>
             <div class="list-group list-group-flush">
                 @forelse($overdueTasks as $task)
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-2">
-                        <div>
-                            <div class="fw-semibold small text-danger">{{ $task->title }}</div>
-                            <small class="text-muted">Due {{ $task->scheduled_at->diffForHumans() }} &bull; {{ $task->subject?->name ?? $task->subject?->primary_contact_name }}</small>
+                    <div class="list-group-item d-flex justify-content-between align-items-center gap-2 py-3 px-3" style="background:#fffafa;">
+                        <div class="min-w-0">
+                            <div class="fw-semibold small text-danger text-truncate">{{ $task->title }}</div>
+                            <div class="small text-muted mt-1">
+                                Due {{ $task->scheduled_at->diffForHumans() }}
+                                &bull; {{ $task->subject?->name ?? $task->subject?->primary_contact_name ?? 'Record' }}
+                            </div>
                         </div>
-                        <form method="POST" action="{{ route('follow-ups.complete', $task) }}">
+                        <form method="POST" action="{{ route('follow-ups.complete', $task) }}" class="flex-shrink-0">
                             @csrf
-                            <button class="btn btn-sm btn-outline-success rounded-3"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-success" title="Mark completed"><i class="bi bi-check-lg"></i></button>
                         </form>
                     </div>
                 @empty
-                    <div class="list-group-item text-muted text-center py-4 small">No overdue tasks. Great job!</div>
+                    <div class="empty-state py-4">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <div class="small">No overdue tasks. Great execution!</div>
+                    </div>
                 @endforelse
             </div>
         </div>
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="card stat-card mb-3">
-            <div class="card-header bg-white border-bottom fw-bold py-3"><i class="bi bi-lightning-charge text-primary me-1"></i> Quick Actions</div>
-            <div class="card-body">
+        <div class="crm-card mb-3">
+            <div class="crm-card-header"><i class="bi bi-lightning-charge text-primary me-2"></i>Quick Actions</div>
+            <div class="card-body p-3">
                 <div class="row g-2">
-                    <div class="col-6">
-                        <a href="{{ route('leads.create') }}" class="btn btn-light border w-100 text-start p-3 rounded-3">
-                            <i class="bi bi-person-plus-fill text-primary fs-5 d-block mb-1"></i>
-                            <span class="fw-semibold small d-block">Add New Lead</span>
+                    <div class="col-6 col-sm-4">
+                        <a href="{{ route('leads.create') }}" class="d-block text-decoration-none p-3 rounded-3 border bg-light bg-opacity-50 text-center h-100">
+                            <span class="kpi-icon kpi-blue mx-auto mb-2" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-person-plus-fill"></i></span>
+                            <div class="fw-semibold small text-dark">Add Lead</div>
                         </a>
                     </div>
-                    <div class="col-6">
-                        <a href="{{ route('follow-ups.create') }}" class="btn btn-light border w-100 text-start p-3 rounded-3">
-                            <i class="bi bi-calendar-plus-fill text-success fs-5 d-block mb-1"></i>
-                            <span class="fw-semibold small d-block">Schedule Follow-up</span>
+                    <div class="col-6 col-sm-4">
+                        <a href="{{ route('follow-ups.create') }}" class="d-block text-decoration-none p-3 rounded-3 border bg-light bg-opacity-50 text-center h-100">
+                            <span class="kpi-icon kpi-green mx-auto mb-2" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-calendar-plus-fill"></i></span>
+                            <div class="fw-semibold small text-dark">New Task</div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <a href="{{ route('reports.index') }}" class="d-block text-decoration-none p-3 rounded-3 border bg-light bg-opacity-50 text-center h-100">
+                            <span class="kpi-icon kpi-purple mx-auto mb-2" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-bar-chart-fill"></i></span>
+                            <div class="fw-semibold small text-dark">Reports</div>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="card stat-card">
-            <div class="card-header bg-white border-bottom fw-bold py-3"><i class="bi bi-clock-history text-secondary me-1"></i> Recent Activities</div>
+        <div class="crm-card overflow-hidden">
+            <div class="crm-card-header"><i class="bi bi-clock-history text-secondary me-2"></i>Recent Activities</div>
             <div class="list-group list-group-flush">
                 @forelse($recentActivities as $act)
-                    <div class="list-group-item py-2">
-                        <div class="d-flex justify-content-between">
-                            <span class="fw-semibold small">{{ $act->title }}</span>
-                            <small class="text-muted">{{ $act->created_at->diffForHumans() }}</small>
+                    <div class="list-group-item py-3 px-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="d-flex gap-2 min-w-0">
+                                <span class="rounded-circle bg-primary flex-shrink-0 mt-1" style="width:8px;height:8px;"></span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold small text-dark text-truncate">{{ $act->title }}</div>
+                                    <div class="small text-muted">{{ $act->user?->name ?? 'System' }}{{ $act->description ? ' • ' . $act->description : '' }}</div>
+                                </div>
+                            </div>
+                            <small class="text-muted flex-shrink-0" style="font-size:0.72rem;">{{ $act->created_at->diffForHumans() }}</small>
                         </div>
-                        <small class="text-muted">{{ $act->user?->name ?? 'System' }} &bull; {{ $act->description }}</small>
                     </div>
                 @empty
-                    <div class="list-group-item text-muted text-center py-4 small">No recent activities.</div>
+                    <div class="empty-state py-4">
+                        <i class="bi bi-activity"></i>
+                        <div class="small">No recent activities yet.</div>
+                    </div>
                 @endforelse
             </div>
         </div>
@@ -182,25 +247,50 @@ document.addEventListener('DOMContentLoaded', () => {
                         label: 'New Leads',
                         data: @json($chartLeads),
                         backgroundColor: '#2563eb',
+                        hoverBackgroundColor: '#1d4ed8',
                         borderRadius: 6,
-                        barPercentage: 0.55
+                        barPercentage: 0.6,
+                        categoryPercentage: 0.65
                     },
                     {
                         label: 'Completed Tasks',
                         data: @json($chartFollowUps),
                         backgroundColor: '#10b981',
+                        hoverBackgroundColor: '#059669',
                         borderRadius: 6,
-                        barPercentage: 0.55
+                        barPercentage: 0.6,
+                        categoryPercentage: 0.65
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'top', align: 'end' } },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
                 scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
-                    x: { grid: { display: false } }
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, color: '#64748b', font: { family: 'Inter', size: 11 } },
+                        grid: { color: '#f1f5f9' },
+                        border: { display: false }
+                    },
+                    x: {
+                        ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } },
+                        grid: { display: false },
+                        border: { display: false }
+                    }
                 }
             }
         });
@@ -214,15 +304,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: @json($sourceBreakdown->pluck('name')),
                 datasets: [{
                     data: @json($sourceBreakdown->pluck('leads_count')),
-                    backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
-                    borderWidth: 0
+                    backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#7c3aed', '#ef4444', '#06b6d4'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '65%',
-                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } }
+                cutout: '68%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 8, usePointStyle: true, padding: 14, font: { family: 'Inter', size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                }
             }
         });
     }

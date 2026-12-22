@@ -520,6 +520,11 @@
     </div>
     @endauth
 
+    @auth
+    <!-- Reminder Sound Toggle & Live Toast -->
+    <div id="crmToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080; margin-bottom: 64px;"></div>
+    @endauth
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script>
@@ -535,6 +540,102 @@
         window.addEventListener('online', updateOnlineStatus);
         window.addEventListener('offline', updateOnlineStatus);
         updateOnlineStatus();
+
+        @auth
+        // Reminder Ring / Chime (Web Audio API - zero external files)
+        (function () {
+            let audioCtx = null;
+            const SOUND_KEY = 'crm_reminder_sound';
+            const LAST_ID_KEY = 'crm_last_notified_id';
+
+            function isSoundEnabled() {
+                return localStorage.getItem(SOUND_KEY) !== 'off';
+            }
+
+            function unlockAudio() {
+                if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+            document.addEventListener('click', unlockAudio, { once: true });
+            document.addEventListener('touchstart', unlockAudio, { once: true });
+
+            window.playCrmRing = function () {
+                if (!isSoundEnabled()) return;
+                unlockAudio();
+                if (!audioCtx) return;
+
+                const notes = [880, 1174.66, 880, 1174.66];
+                notes.forEach((freq, i) => {
+                    const start = audioCtx.currentTime + i * 0.22;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.22, start + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.21);
+                });
+            };
+
+            function showReminderToast(item) {
+                const container = document.getElementById('crmToastContainer');
+                if (!container) return;
+                const el = document.createElement('div');
+                el.className = 'toast show border-0 shadow-lg';
+                el.style.cssText = 'border-radius:12px;overflow:hidden;min-width:290px;';
+                el.innerHTML =
+                    '<div class="toast-header bg-primary text-white">' +
+                        '<i class="bi bi-bell-fill me-2"></i>' +
+                        '<strong class="me-auto small">' + (item.title || 'Reminder') + '</strong>' +
+                        '<button type="button" class="btn-close btn-close-white" aria-label="Close"></button>' +
+                    '</div>' +
+                    '<div class="toast-body bg-white small">' +
+                        '<div class="text-dark mb-2">' + (item.body || '') + '</div>' +
+                        '<div class="d-flex gap-2">' +
+                            '<a href="{{ route('notifications.index') }}" class="btn btn-primary btn-sm flex-grow-1">Open Notifications</a>' +
+                            '<button type="button" class="btn btn-light border btn-sm" data-dismiss-toast>Dismiss</button>' +
+                        '</div>' +
+                    '</div>';
+                el.querySelectorAll('.btn-close, [data-dismiss-toast]').forEach(btn => {
+                    btn.addEventListener('click', () => el.remove());
+                });
+                container.appendChild(el);
+                setTimeout(() => { if (el.parentNode) el.remove(); }, 15000);
+            }
+
+            async function checkNewReminders() {
+                try {
+                    const res = await fetch('{{ route('notifications.unread-check') }}', { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (!data.latest) return;
+
+                    const lastId = parseInt(localStorage.getItem(LAST_ID_KEY) || '0', 10);
+                    if (data.latest.id > lastId) {
+                        localStorage.setItem(LAST_ID_KEY, String(data.latest.id));
+                        if (lastId > 0) {
+                            window.playCrmRing();
+                            showReminderToast(data.latest);
+                            if (window.Notification && Notification.permission === 'granted') {
+                                new Notification(data.latest.title, { body: data.latest.body, icon: '/icons/icon-192.png' });
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            checkNewReminders();
+            setInterval(checkNewReminders, 30000);
+        })();
+        @endauth
     </script>
     @stack('scripts')
 </body>

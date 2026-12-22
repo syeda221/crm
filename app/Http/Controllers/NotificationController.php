@@ -52,4 +52,16 @@ class NotificationController extends Controller
         ]);
         return back()->with('success', 'Notification preferences saved.');
     }
+
+    public function unreadCheck()
+    {
+        $query = CrmNotification::where('user_id', auth()->id())->whereNull('read_at');
+        $count = (clone $query)->count();
+        $latest = (clone $query)->latest()->first(['id', 'type', 'title', 'body', 'created_at']);
+
+        return response()->json([
+            'count' => $count,
+            'latest' => $latest,
+        ]);
+    }
 }

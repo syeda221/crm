@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
 
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/unread-check', [NotificationController::class, 'unreadCheck'])->name('notifications.unread-check');
     Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('notifications/fcm-token', [NotificationController::class, 'saveFcmToken'])->name('notifications.fcm-token');

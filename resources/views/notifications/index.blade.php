@@ -62,8 +62,37 @@
                     </div>
                     <button class="btn btn-primary w-100">Save Preferences</button>
                 </form>
+
+                <hr class="my-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold"><i class="bi bi-volume-up me-1 text-primary"></i> Reminder Ring Sound</span>
+                    <button type="button" class="btn btn-sm btn-light border" id="toggleRingBtn">On</button>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="window.playCrmRing && window.playCrmRing()">
+                    <i class="bi bi-bell-fill me-1"></i> Test Ring Sound
+                </button>
             </div>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    const btn = document.getElementById('toggleRingBtn');
+    const KEY = 'crm_reminder_sound';
+    if (!btn) return;
+    function sync() {
+        const off = localStorage.getItem(KEY) === 'off';
+        btn.textContent = off ? 'Muted' : 'On';
+        btn.className = off ? 'btn btn-sm btn-outline-danger' : 'btn btn-sm btn-outline-success';
+    }
+    btn.addEventListener('click', () => {
+        localStorage.setItem(KEY, localStorage.getItem(KEY) === 'off' ? 'on' : 'off');
+        sync();
+    });
+    sync();
+})();
+</script>
+@endpush

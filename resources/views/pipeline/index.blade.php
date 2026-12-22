@@ -4,40 +4,22 @@
 @push('styles')
 <style>
     .pipeline-board {
-        display: flex;
-        gap: 16px;
-        overflow-x: auto;
-        padding: 4px 2px 18px;
-        align-items: flex-start;
-        scroll-snap-type: x proximity;
-        -webkit-overflow-scrolling: touch;
-    }
-    .pipeline-board::-webkit-scrollbar {
-        height: 8px;
-    }
-    .pipeline-board::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 999px;
-    }
-    .pipeline-board::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 999px;
-    }
-    .pipeline-board::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+        padding: 4px 0 18px;
+        align-items: start;
     }
     .pipeline-col {
-        flex: 0 0 296px;
-        width: 296px;
+        min-width: 0;
+        width: 100%;
         background: #f1f5f9;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        border-radius: 12px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        min-height: 420px;
-        max-height: calc(100vh - 250px);
-        scroll-snap-align: start;
+        min-height: 380px;
     }
     .pipeline-col-accent {
         height: 4px;
@@ -45,55 +27,48 @@
     }
     .pipeline-col-header {
         background: #ffffff;
-        padding: 12px 14px;
+        padding: 10px 10px;
         border-bottom: 1px solid #e2e8f0;
     }
     .pipeline-col-body {
-        padding: 12px;
-        overflow-y: auto;
+        padding: 8px;
         flex: 1 1 auto;
-    }
-    .pipeline-col-body::-webkit-scrollbar {
-        width: 5px;
-    }
-    .pipeline-col-body::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 999px;
     }
     .deal-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 13px;
-        margin-bottom: 10px;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 8px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .deal-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
         border-color: #cbd5e1;
     }
     .deal-card:last-child {
         margin-bottom: 0;
     }
     .deal-avatar {
-        width: 26px;
-        height: 26px;
+        width: 22px;
+        height: 22px;
         border-radius: 50%;
         background: #eff6ff;
         color: #2563eb;
-        font-size: 0.7rem;
+        font-size: 0.65rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border: 1px solid #dbeafe;
+        flex-shrink: 0;
     }
     .deal-action-btn {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -101,7 +76,7 @@
         background: #f8fafc;
         color: #475569;
         text-decoration: none;
-        font-size: 0.8rem;
+        font-size: 0.72rem;
         transition: background 0.15s ease, color 0.15s ease;
     }
     .deal-action-btn:hover {
@@ -110,10 +85,10 @@
         border-color: #a7f3d0;
     }
     .deal-stage-select {
-        font-size: 0.75rem;
+        font-size: 0.7rem;
         font-weight: 500;
-        padding: 4px 28px 4px 8px;
-        border-radius: 8px;
+        padding: 3px 22px 3px 6px;
+        border-radius: 6px;
         background-color: #f8fafc;
         border-color: #e2e8f0;
         color: #334155;
@@ -121,11 +96,11 @@
     }
     .pipeline-empty {
         border: 1.5px dashed #cbd5e1;
-        border-radius: 12px;
-        padding: 28px 14px;
+        border-radius: 10px;
+        padding: 22px 8px;
         text-align: center;
         color: #94a3b8;
-        font-size: 0.8rem;
+        font-size: 0.74rem;
         background: rgba(255, 255, 255, 0.45);
     }
     .pipeline-stat-pill {
@@ -146,11 +121,27 @@
         justify-content: center;
         font-size: 1rem;
     }
-    @media (max-width: 576px) {
+    @media (max-width: 1199px) {
+        .pipeline-board {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 991px) {
+        .pipeline-board {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 575px) {
+        .pipeline-board {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            scroll-snap-type: x mandatory;
+        }
         .pipeline-col {
-            flex: 0 0 85vw;
-            width: 85vw;
-            max-height: none;
+            flex: 0 0 84vw;
+            width: 84vw;
+            scroll-snap-align: start;
         }
     }
 </style>
@@ -290,20 +281,11 @@
                             </div>
                         </div>
 
-                        <div class="d-flex align-items-center justify-content-between gap-2">
-                            <div class="d-flex gap-1 flex-shrink-0">
-                                <a href="tel:{{ $lead->phone }}" class="deal-action-btn" title="Call {{ $lead->phone }}">
-                                    <i class="bi bi-telephone"></i>
-                                </a>
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}" target="_blank" class="deal-action-btn" title="WhatsApp">
-                                    <i class="bi bi-whatsapp"></i>
-                                </a>
-                            </div>
-
-                            <form method="POST" action="{{ route('pipeline.move', $lead) }}" class="flex-grow-1">
+                        <div class="d-flex flex-column gap-1">
+                            <form method="POST" action="{{ route('pipeline.move', $lead) }}" class="w-100">
                                 @csrf
                                 @method('PATCH')
-                                <select name="lead_status_id" class="form-select form-select-sm deal-stage-select" aria-label="Move stage" onchange="if(this.options[this.selectedIndex].dataset.lost==='1'){ let r=prompt('Enter lost reason:'); if(!r){this.value='{{ $lead->lead_status_id }}'; return;} let inp=document.createElement('input'); inp.type='hidden'; inp.name='lost_reason'; inp.value=r; this.form.appendChild(inp); } this.form.submit();">
+                                <select name="lead_status_id" class="form-select form-select-sm deal-stage-select w-100" aria-label="Move stage" onchange="if(this.options[this.selectedIndex].dataset.lost==='1'){ let r=prompt('Enter lost reason:'); if(!r){this.value='{{ $lead->lead_status_id }}'; return;} let inp=document.createElement('input'); inp.type='hidden'; inp.name='lost_reason'; inp.value=r; this.form.appendChild(inp); } this.form.submit();">
                                     @foreach($statuses as $st)
                                         <option value="{{ $st->id }}" data-lost="{{ $st->is_lost ? '1' : '0' }}" {{ $lead->lead_status_id == $st->id ? 'selected' : '' }}>
                                             {{ $st->name }}
@@ -311,6 +293,14 @@
                                     @endforeach
                                 </select>
                             </form>
+                            <div class="d-flex gap-1 mt-1">
+                                <a href="tel:{{ $lead->phone }}" class="deal-action-btn flex-grow-1" title="Call {{ $lead->phone }}">
+                                    <i class="bi bi-telephone"></i>
+                                </a>
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}" target="_blank" class="deal-action-btn flex-grow-1" title="WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 @empty

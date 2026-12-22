@@ -196,7 +196,7 @@
             <span class="pipeline-stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-cash-stack"></i></span>
             <div>
                 <div class="text-muted" style="font-size:0.72rem;">Pipeline Value</div>
-                <div class="fw-bold fs-6 lh-1">${{ number_format($totalValue, 0) }}</div>
+                <div class="fw-bold fs-6 lh-1">Rs {{ number_format($totalValue, 0) }}</div>
             </div>
         </div>
     </div>
@@ -205,7 +205,7 @@
             <span class="pipeline-stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-trophy"></i></span>
             <div>
                 <div class="text-muted" style="font-size:0.72rem;">Won Deals</div>
-                <div class="fw-bold fs-6 lh-1 text-success">{{ $wonLeads->count() }} <span class="text-muted fw-normal small">(${{ number_format($wonValue, 0) }})</span></div>
+                <div class="fw-bold fs-6 lh-1 text-success">{{ $wonLeads->count() }} <span class="text-muted fw-normal small">(Rs {{ number_format($wonValue, 0) }})</span></div>
             </div>
         </div>
     </div>
@@ -240,7 +240,7 @@
                 </div>
                 <div class="small text-muted mt-1" style="font-size:0.74rem;">
                     @if($stageValue > 0)
-                        <i class="bi bi-currency-dollar"></i>{{ number_format($stageValue, 0) }} total value
+                        Rs {{ number_format($stageValue, 0) }} total value
                     @else
                         No estimated value
                     @endif
@@ -278,7 +278,7 @@
 
                         <div class="d-flex justify-content-between align-items-center py-2 border-top border-bottom mb-2" style="border-color:#f1f5f9 !important;">
                             <div class="fw-bold text-success" style="font-size:0.86rem;">
-                                {{ $lead->estimated_budget ? '$'.number_format($lead->estimated_budget, 0) : '—' }}
+                                {{ $lead->estimated_budget ? 'Rs '.number_format($lead->estimated_budget, 0) : '—' }}
                             </div>
                             <div class="d-flex align-items-center gap-1" title="{{ $lead->assignee?->name ?? 'Unassigned' }}">
                                 @if($lead->assignee)

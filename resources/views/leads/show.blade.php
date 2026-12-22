@@ -37,7 +37,7 @@
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Phone</span><span class="fw-semibold">{{ $lead->phone }}</span></div>
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Email</span><span class="fw-semibold">{{ $lead->email ?? '-' }}</span></div>
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Service</span><span class="fw-semibold">{{ $lead->service?->name ?? '-' }}</span></div>
-                <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Budget</span><span class="fw-semibold text-success">{{ $lead->estimated_budget ? '$'.number_format($lead->estimated_budget, 2) : '-' }}</span></div>
+                <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Budget</span><span class="fw-semibold text-success">{{ $lead->estimated_budget ? 'Rs '.number_format($lead->estimated_budget, 0) : '-' }}</span></div>
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Source</span><span class="fw-semibold">{{ $lead->source?->name ?? '-' }}</span></div>
                 <div class="d-flex justify-content-between py-2"><span class="text-muted">Assigned To</span><span class="fw-semibold">{{ $lead->assignee?->name ?? 'Unassigned' }}</span></div>
                 @if($lead->lost_reason)

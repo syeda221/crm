@@ -81,7 +81,7 @@
                     </td>
                     <td>
                         <div>{{ $lead->service?->name ?? '-' }}</div>
-                        <small class="text-success fw-semibold">{{ $lead->estimated_budget ? '$'.number_format($lead->estimated_budget, 2) : '-' }}</small>
+                        <small class="text-success fw-semibold">{{ $lead->estimated_budget ? 'Rs '.number_format($lead->estimated_budget, 0) : '-' }}</small>
                     </td>
                     <td>
                         <span class="crm-pill text-white" style="background-color: {{ $lead->status->color }}">{{ $lead->status->name }}</span>

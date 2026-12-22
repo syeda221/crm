@@ -45,7 +45,11 @@ class ReportController extends Controller
             'overdue' => FollowUp::where('status', 'pending')->where('scheduled_at', '<', now())->count(),
         ];
 
-        $monthlySummary = Lead::selectRaw("strftime('%Y-%m', created_at) as month, count(*) as total")
+        $monthExpr = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
+        $monthlySummary = Lead::selectRaw("{$monthExpr} as month, count(*) as total")
             ->groupBy('month')
             ->orderByDesc('month')
             ->limit(6)
